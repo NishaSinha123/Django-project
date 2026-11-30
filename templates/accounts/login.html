@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Log in | CivicBridge{% endblock %}
+{% block content %}<div class="container narrow-container py-5"><div class="auth-panel"><span class="eyebrow">WELCOME BACK</span><h1 class="fw-bold mt-2">Log in to CivicBridge</h1><form method="post" class="mt-4">{% csrf_token %}{{ form|crispy }}<input type="hidden" name="next" value="{{ next }}"><button class="btn btn-primary w-100" type="submit">Log in</button></form><p class="text-center small mt-3 mb-0">New here? <a href="{% url 'accounts:register' %}">Create an account</a></p></div></div>{% endblock %}

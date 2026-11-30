@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Share a challenge | CivicBridge{% endblock %}
+{% block content %}<div class="container narrow-container py-5"><a href="{% url 'challenges:list' %}">← Back to challenges</a><h1 class="fw-bold mt-3">Share a community challenge</h1><p class="text-secondary">Your submission will be reviewed before it is visible to the community.</p><div class="form-panel mt-4"><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary" type="submit">Submit for review</button></form></div></div>{% endblock %}
