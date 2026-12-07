@@ -85,3 +85,18 @@ Reads are public. Writes require an authenticated session or HTTP Basic credenti
 ```bash
 python manage.py test accounts challenges collaboration
 ```
+
+## Deploy to Render
+
+The repository includes a `render.yaml` Blueprint for deploying the web service
+and PostgreSQL database together. Push this repository to GitHub, then in Render
+choose **New + → Blueprint**, connect `NishaSinha123/Django-project`, and apply
+the `render.yaml` configuration. Render builds the app, collects static files,
+runs database migrations, and starts Gunicorn. Create an admin account from the
+service's Shell with `python manage.py createsuperuser` after the first deploy.
+
+The Blueprint selects Render's free web and PostgreSQL plans for a demo. Free
+web services can sleep when idle, and free PostgreSQL databases expire after 30
+days. Choose a paid PostgreSQL plan in Render for a persistent deployment. Do
+not run `seed_demo_data` on a public deployment because it creates accounts
+with a shared demo password.

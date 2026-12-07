@@ -1,0 +1,27 @@
+databases:
+  - name: civicbridge-db
+    databaseName: civicbridge
+    user: civicbridge
+    plan: free
+
+services:
+  - type: web
+    name: civicbridge
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    preDeployCommand: python manage.py migrate --noinput
+    startCommand: gunicorn civicbridge.wsgi:application
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: civicbridge-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: .onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://*.onrender.com
