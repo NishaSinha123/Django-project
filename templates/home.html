@@ -26,7 +26,7 @@
   <div class="section-heading d-flex justify-content-between align-items-end mb-4"><div><span class="eyebrow">MOMENTUM</span><h2 class="fw-bold mt-2">Progress starts with participation</h2></div><a href="{% url 'challenges:list' %}" class="link-primary">See all challenges →</a></div>
   <div class="row g-3 mb-5">
     <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-number">{{ featured_challenges|length|default:"0" }}</span><span>Featured challenges</span></div></div>
-    <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-number">{{ active_projects|length|default:"0" }}</span><span>Active projects</span></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-number">{{ active_projects|default:"0" }}</span><span>Active projects</span></div></div>
     <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-number">{{ organization_count|default:"0" }}</span><span>Organizations</span></div></div>
     <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-number">{{ solved_count|default:"0" }}</span><span>Challenges solved</span></div></div>
   </div>

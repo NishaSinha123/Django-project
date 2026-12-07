@@ -1,4 +1,15 @@
-<section class="row g-4">
-<div class="col-lg-6"><div class="card border-0 shadow-sm p-4 h-100"><h2 class="h5 fw-bold">Your challenges</h2>{% for challenge in my_challenges %}<a class="dashboard-link" href="{% url 'challenges:detail' challenge.pk %}"><span>{{ challenge.title }}</span><span class="badge status-{{ challenge.status }}">{{ challenge.get_status_display }}</span></a>{% empty %}<p class="text-secondary">You haven't submitted a challenge yet.</p>{% endfor %}<a class="btn btn-outline-primary btn-sm align-self-start mt-3" href="{% url 'challenges:create' %}">Share a challenge</a></div></div>
-<div class="col-lg-6"><div class="card border-0 shadow-sm p-4 h-100"><h2 class="h5 fw-bold">Proposals on your challenges</h2>{% for challenge in my_challenges %}{% for proposal in challenge.proposals.all %}<a class="dashboard-link" href="{% url 'collaboration:proposal_detail' proposal.pk %}"><span>{{ proposal.summary }}</span><span class="badge status-{{ proposal.status }}">{{ proposal.get_status_display }}</span></a>{% endfor %}{% empty %}<p class="text-secondary">When organizations respond to your challenges, proposals will appear here.</p>{% endfor %}</div></div>
+<section class="row g-4 dashboard-role-panels">
+  <div class="col-lg-6">
+    <article class="dashboard-panel h-100">
+      <div class="dashboard-panel-heading"><span class="eyebrow">YOUR CONTRIBUTION</span><h2 class="h5 fw-bold mb-0 mt-1">Your challenges</h2></div>
+      {% for challenge in my_challenges %}<a class="dashboard-link" href="{% url 'challenges:detail' challenge.pk %}"><span>{{ challenge.title }}</span><span class="badge status-{{ challenge.status }}">{{ challenge.get_status_display }}</span></a>{% empty %}<p class="text-secondary">You haven't submitted a challenge yet. Tell your community what needs attention.</p>{% endfor %}
+      <a class="btn btn-sm btn-outline-primary mt-3" href="{% url 'challenges:create' %}">Share a challenge</a>
+    </article>
+  </div>
+  <div class="col-lg-6">
+    <article class="dashboard-panel h-100">
+      <div class="dashboard-panel-heading"><span class="eyebrow">COMMUNITY RESPONSES</span><h2 class="h5 fw-bold mb-0 mt-1">Proposals on your challenges</h2></div>
+      {% for proposal in received_proposals %}<a class="dashboard-link" href="{% url 'collaboration:proposal_detail' proposal.pk %}"><span>{{ proposal.summary }}<small class="d-block text-muted">{{ proposal.challenge.title }}</small></span><span class="badge status-{{ proposal.status }}">{{ proposal.get_status_display }}</span></a>{% empty %}<p class="text-secondary">When organizations respond to your challenges, their proposals will appear here.</p>{% endfor %}
+    </article>
+  </div>
 </section>

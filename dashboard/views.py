@@ -1,3 +1,5 @@
+from typing import cast
+
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count
 from django.views.generic import TemplateView
@@ -35,13 +37,16 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        user = self.request.user
-        context["role_template"] = {
-            User.Role.CITIZEN: "dashboard/citizen.html",
-            User.Role.UNIVERSITY: "dashboard/university.html",
-            User.Role.INDUSTRY: "dashboard/industry.html",
-            User.Role.MODERATOR: "dashboard/moderator.html",
-        }.get(user.role, "dashboard/citizen.html")
+        user = cast(User, self.request.user)
+        role_templates: dict[str, str] = {
+            User.Role.CITIZEN.value: "dashboard/citizen.html",
+            User.Role.UNIVERSITY.value: "dashboard/university.html",
+            User.Role.INDUSTRY.value: "dashboard/industry.html",
+            User.Role.MODERATOR.value: "dashboard/moderator.html",
+        }
+        context["role_template"] = role_templates.get(
+            user.role, "dashboard/citizen.html"
+        )
         context["category_counts"] = Category.objects.annotate(
             challenge_count=Count("challenges")
         ).order_by("name")
@@ -67,6 +72,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context["my_proposals"] = Proposal.objects.filter(proposer=user).select_related(
             "challenge"
         )[:8]
+        context["received_proposals"] = Proposal.objects.filter(
+            challenge__created_by=user
+        ).select_related("challenge", "proposer")[:8]
         context["my_projects"] = Project.objects.filter(members=user).select_related(
             "challenge", "lead_organization"
         )[:8]
