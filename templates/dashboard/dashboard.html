@@ -1,8 +1,73 @@
 {% extends "base.html" %}
 {% block title %}Dashboard | CivicBridge{% endblock %}
-{% block content %}<div class="container py-5"><div class="d-flex flex-wrap justify-content-between align-items-end mb-4"><div><span class="eyebrow">CIVICBRIDGE WORKSPACE</span><h1 class="fw-bold mt-2">Welcome, {{ user.first_name|default:user.username }}</h1><p class="text-secondary mb-0">{{ user.get_role_display }} dashboard</p></div><a class="btn btn-primary" href="{% url 'challenges:create' %}">+ Share a challenge</a></div>
-<div class="row g-3 mb-5"><div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-number">{{ challenge_count }}</span><span>Challenges</span></div></div><div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-number">{{ project_count }}</span><span>Projects</span></div></div><div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-number">{{ partner_count }}</span><span>Partner organizations</span></div></div><div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-number">{{ top_challenges|length }}</span><span>Trending challenges</span></div></div></div>
-{% include role_template %}
-<div class="row g-4 mt-2"><div class="col-lg-6"><section class="card border-0 shadow-sm p-4 h-100"><h2 class="h5 fw-bold">Challenges by category</h2>{% for category in category_counts %}<div class="d-flex justify-content-between py-2 border-bottom"><span>{{ category.get_name_display }}</span><strong>{{ category.challenge_count }}</strong></div>{% empty %}<p class="text-secondary">No categories yet.</p>{% endfor %}</section></div><div class="col-lg-6"><section class="card border-0 shadow-sm p-4 h-100"><h2 class="h5 fw-bold">Challenges by status</h2>{% for item in status_counts %}<div class="d-flex justify-content-between py-2 border-bottom"><span>{{ item.status|title }}</span><strong>{{ item.total }}</strong></div>{% empty %}<p class="text-secondary">No challenges yet.</p>{% endfor %}</section></div></div>
-<section class="mt-5"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 fw-bold">Active projects</h2></div><div class="row g-3">{% for project in active_projects %}<div class="col-md-6 col-lg-4"><a class="card project-card p-3 h-100 text-decoration-none text-dark" href="{% url 'collaboration:project_detail' project.pk %}"><span class="small text-muted">{{ project.lead_organization.name }}</span><strong class="mt-1">{{ project.challenge.title }}</strong><span class="badge status-{{ project.status }} align-self-start mt-2">{{ project.get_status_display }}</span></a></div>{% empty %}<div class="col-12"><div class="empty-state">Projects created from accepted proposals will show here.</div></div>{% endfor %}</div></section>
-</div>{% endblock %}
+{% block content %}
+<div class="container dashboard-page py-4 py-lg-5">
+  <header class="dashboard-hero mb-4 mb-lg-5">
+    <div>
+      <span class="eyebrow">CIVICBRIDGE WORKSPACE</span>
+      <h1 class="display-6 fw-bold mt-2 mb-2">Welcome, {{ user.first_name|default:user.username }}</h1>
+      <p class="dashboard-intro mb-0">Your {{ user.get_role_display|lower }} workspace for turning shared challenges into progress.</p>
+    </div>
+    <div class="dashboard-actions">
+      <a class="btn btn-primary" href="{% url 'challenges:create' %}">Share a challenge</a>
+      <a class="btn btn-outline-primary" href="{% url 'challenges:list' %}">Explore challenges</a>
+    </div>
+  </header>
+
+  <section class="row g-3 mb-4 mb-lg-5" aria-label="CivicBridge activity">
+    <div class="col-6 col-lg-3"><article class="dashboard-stat"><span class="dashboard-stat-icon" aria-hidden="true">01</span><span class="stat-number">{{ challenge_count }}</span><span class="dashboard-stat-label">Community challenges</span></article></div>
+    <div class="col-6 col-lg-3"><article class="dashboard-stat"><span class="dashboard-stat-icon" aria-hidden="true">02</span><span class="stat-number">{{ project_count }}</span><span class="dashboard-stat-label">Collaborative projects</span></article></div>
+    <div class="col-6 col-lg-3"><article class="dashboard-stat"><span class="dashboard-stat-icon" aria-hidden="true">03</span><span class="stat-number">{{ partner_count }}</span><span class="dashboard-stat-label">Partner organizations</span></article></div>
+    <div class="col-6 col-lg-3"><article class="dashboard-stat"><span class="dashboard-stat-icon" aria-hidden="true">04</span><span class="stat-number">{{ top_challenges|length }}</span><span class="dashboard-stat-label">Featured challenges</span></article></div>
+  </section>
+
+  {% include role_template %}
+
+  <section class="row g-4 mt-1">
+    <div class="col-lg-6">
+      <article class="dashboard-panel h-100">
+        <div class="dashboard-panel-heading"><span class="eyebrow">COMMUNITY PULSE</span><h2 class="h5 fw-bold mb-0 mt-1">Challenges by category</h2></div>
+        <div class="dashboard-breakdown">
+          {% for category in category_counts %}
+          <div class="dashboard-breakdown-row"><span>{{ category.get_name_display }}</span><span class="dashboard-count">{{ category.challenge_count }}</span></div>
+          {% empty %}<p class="text-secondary mb-0">Categories will appear here as challenges are added.</p>{% endfor %}
+        </div>
+      </article>
+    </div>
+    <div class="col-lg-6">
+      <article class="dashboard-panel h-100">
+        <div class="dashboard-panel-heading"><span class="eyebrow">WORK IN PROGRESS</span><h2 class="h5 fw-bold mb-0 mt-1">Challenges by status</h2></div>
+        <div class="dashboard-breakdown">
+          {% for item in status_counts %}
+          <div class="dashboard-breakdown-row"><span class="badge status-{{ item.status }}">{{ item.status|title }}</span><span class="dashboard-count">{{ item.total }}</span></div>
+          {% empty %}<p class="text-secondary mb-0">No challenges yet. Start by sharing one with the community.</p>{% endfor %}
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mt-4 mt-lg-5">
+    <div class="dashboard-section-heading"><div><span class="eyebrow">POPULAR RIGHT NOW</span><h2 class="h4 fw-bold mt-1 mb-0">Trending challenges</h2></div><a class="btn btn-sm btn-outline-primary" href="{% url 'challenges:list' %}">Browse all</a></div>
+    <div class="row g-3 mt-1">
+      {% for challenge in top_challenges %}
+      <div class="col-md-6 col-lg-4">
+        <a class="dashboard-featured-card" href="{% url 'challenges:detail' challenge.pk %}">
+          <span class="badge text-bg-light">{{ challenge.category.get_name_display }}</span>
+          <strong>{{ challenge.title }}</strong>
+          <span class="dashboard-featured-meta"><span class="badge status-{{ challenge.status }}">{{ challenge.get_status_display }}</span><span>{{ challenge.vote_count }} vote{{ challenge.vote_count|pluralize }}</span></span>
+        </a>
+      </div>
+      {% empty %}<div class="col-12"><div class="empty-state">Approved community challenges will show up here.</div></div>{% endfor %}
+    </div>
+  </section>
+
+  <section class="mt-4 mt-lg-5">
+    <div class="dashboard-section-heading"><div><span class="eyebrow">FROM IDEAS TO ACTION</span><h2 class="h4 fw-bold mt-1 mb-0">Active projects</h2></div></div>
+    <div class="row g-3 mt-1">
+      {% for project in active_projects %}
+      <div class="col-md-6 col-lg-4"><a class="dashboard-project-card" href="{% url 'collaboration:project_detail' project.pk %}"><span class="dashboard-project-org">{{ project.lead_organization.name }}</span><strong>{{ project.challenge.title }}</strong><span class="badge status-{{ project.status }}">{{ project.get_status_display }}</span></a></div>
+      {% empty %}<div class="col-12"><div class="empty-state">Projects created from accepted proposals will show here.</div></div>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
