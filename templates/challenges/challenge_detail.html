@@ -9,7 +9,7 @@
       <h1 class="display-5 fw-bold mt-3">{{ challenge.title }}</h1><p class="text-secondary">📍 {{ challenge.location }} · Shared by {{ challenge.created_by.get_full_name|default:challenge.created_by.username }} on {{ challenge.created_at|date:"N j, Y" }}</p>
       {% if challenge.image %}<img src="{{ challenge.image.url }}" class="img-fluid rounded-4 my-3" alt="Challenge image">{% endif %}
       <div class="content-copy my-4">{{ challenge.description|linebreaks }}</div>
-      {% if user.is_staff or user.role == "moderator" %}
+      {% if user.is_moderator %}
         {% if challenge.status == "pending" %}<div class="moderation-box mb-4"><strong>Moderator review</strong><div class="d-flex gap-2 mt-2"><form method="post" action="{% url 'challenges:moderate' challenge.pk 'approve' %}">{% csrf_token %}<button class="btn btn-success btn-sm">Approve</button></form><form method="post" action="{% url 'challenges:moderate' challenge.pk 'reject' %}">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Reject</button></form></div></div>{% endif %}
       {% endif %}
       <hr class="my-5">
@@ -23,7 +23,7 @@
     <aside class="col-lg-4"><div class="detail-aside sticky-lg-top">
       <div class="card p-4 shadow-sm border-0"><h2 class="h5 fw-bold">Add your support</h2><p class="text-secondary">Show the community that this challenge matters.</p>
         {% if user.is_authenticated %}<button id="upvote-button" class="btn {% if has_upvoted %}btn-primary{% else %}btn-outline-primary{% endif %}" data-url="{% url 'challenges:upvote' challenge.pk %}">{% if has_upvoted %}♥ Supported{% else %}♡ Support this challenge{% endif %} · <span id="upvote-count">{{ challenge.upvotes.count }}</span></button>{% else %}<a class="btn btn-outline-primary" href="{% url 'accounts:login' %}">Log in to support · {{ challenge.upvotes.count }}</a>{% endif %}
-        {% if user.is_authenticated and user.role == "university" or user.is_authenticated and user.role == "industry" %}<a class="btn btn-success mt-3" href="{% url 'collaboration:proposal_create' challenge.pk %}">Propose a solution</a>{% endif %}
+        {% if user.role == "university" or user.role == "industry" %}<a class="btn btn-success mt-3" href="{% url 'collaboration:proposal_create' challenge.pk %}">Propose a solution</a>{% endif %}
       </div>
       <div class="card p-4 shadow-sm border-0 mt-3"><div class="small text-muted">CHALLENGE OWNER</div><div class="fw-semibold mt-1">{{ challenge.created_by.get_full_name|default:challenge.created_by.username }}</div><hr><div class="small text-muted">LOCATION</div><div class="fw-semibold mt-1">{{ challenge.location }}</div></div>
     </div></aside>
